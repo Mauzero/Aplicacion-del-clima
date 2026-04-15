@@ -1,0 +1,1050 @@
+/* Estilos base y reset */
+/* ============================================
+   ESTILOS GLOBALES Y RESET
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    color: #333;
+    line-height: 1.6;
+    overflow-x: hidden;
+    transition: background 1.5s ease; /* Transición suave entre día/noche */
+}
+
+/* ============================================
+   SISTEMA DE CIELO DINÁMICO Y NUBES
+   ============================================ */
+
+.sky-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+}
+
+/* Estados del Cielo según la Paleta */
+body.day-theme {
+    background: linear-gradient(to bottom, #7b619d 0%, #c38bda 100%) fixed;
+}
+
+body.sunset-theme {
+    background: linear-gradient(to bottom, #47416c 0%, #c38bda 100%) fixed;
+}
+
+body.night-theme {
+    background: linear-gradient(to bottom, #252a48 0%, #47416c 100%) fixed;
+}
+
+/* Nubes Animadas */
+.cloud {
+    position: absolute;
+    background: #ffbeff; /* color5 */
+    width: 200px;
+    height: 60px;
+    border-radius: 50px;
+    opacity: 0.5;
+    filter: blur(10px);
+    animation: drift linear infinite;
+    transition: background 1s ease;
+}
+
+.sunset-theme .cloud {
+    background: #ffccbc; /* Tono anaranjado suave para el atardecer */
+}
+
+.cloud::after, .cloud::before {
+    content: '';
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+}
+
+.cloud::after {
+    width: 100px;
+    height: 100px;
+    top: -50px;
+    left: 30px;
+}
+
+.cloud::before {
+    width: 80px;
+    height: 80px;
+    top: -30px;
+    right: 30px;
+}
+
+/* ============================================
+   ESTADOS CLIMÁTICOS (NUBES Y LLUVIA)
+   ============================================ */
+
+/* Cielo Despejado: Sin nubes */
+.weather-clear .cloud {
+    display: none;
+}
+
+/* Mayormente Despejado: Solo una nube lenta */
+.weather-mostly-clear .cloud:not(.cloud-1) {
+    display: none;
+}
+.weather-mostly-clear .cloud-1 {
+    opacity: 0.2;
+    animation-duration: 200s;
+}
+
+/* Parcialmente Nublado: Nubes normales */
+.weather-partly-cloudy .cloud {
+    opacity: 0.4;
+}
+
+/* Nublado: Nubes densas y oscuras */
+.weather-cloudy .cloud {
+    opacity: 0.8;
+    background: #bdc3c7;
+    filter: blur(15px);
+    animation-duration: 60s;
+}
+
+.weather-cloudy.night-theme {
+    background: linear-gradient(to bottom, #2c3e50, #000) fixed;
+}
+
+/* Lluvia: Cielo gris y gotas */
+.weather-rain {
+    background: linear-gradient(to bottom, #4b6584, #2f3542) fixed !important;
+}
+
+.weather-rain .cloud {
+    background: #747d8c;
+    opacity: 0.9;
+    filter: blur(20px);
+}
+
+/* Nieve: Cielo blanquecino y copos */
+.weather-snow {
+    background: linear-gradient(to bottom, #a5b1c2, #d1d8e0) fixed !important;
+}
+
+.weather-snow .cloud {
+    background: #ffffff;
+    opacity: 0.8;
+}
+
+.snow-flakes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(circle, white 2px, transparent 2px);
+    background-size: 50px 50px;
+    animation: snow 4s linear infinite;
+    z-index: 0;
+}
+
+@keyframes snow {
+    0% { transform: translateY(-50px) translateX(0); }
+    100% { transform: translateY(100vh) translateX(20px); }
+}
+
+/* Tormenta: Cielo muy oscuro y relámpagos */
+.weather-storm {
+    background: linear-gradient(to bottom, #1e272e, #000) fixed !important;
+}
+
+.weather-storm .cloud {
+    background: #485460;
+    opacity: 0.9;
+    filter: blur(25px);
+}
+
+.weather-storm::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: white;
+    opacity: 0;
+    z-index: 10;
+    pointer-events: none;
+    animation: lightning-flash 6s infinite;
+}
+
+@keyframes lightning-flash {
+    0%, 95%, 98%, 100% { opacity: 0; }
+    96% { opacity: 0.7; }
+    97% { opacity: 0.2; }
+    99% { opacity: 0.8; }
+}
+
+.rain-drops {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 100%);
+    background-size: 2px 100px;
+    animation: rain 0.3s linear infinite;
+    z-index: 0;
+}
+
+@keyframes rain {
+    0% { transform: translateY(-100px); }
+    100% { transform: translateY(100vh); }
+}
+
+/* Variaciones de nubes */
+.cloud-1 { top: 10%; animation-duration: 80s; opacity: 0.3; transform: scale(1.5); }
+.cloud-2 { top: 25%; animation-duration: 120s; opacity: 0.2; animation-delay: -20s; }
+.cloud-3 { top: 45%; animation-duration: 90s; opacity: 0.4; transform: scale(0.8); }
+.cloud-4 { top: 60%; animation-duration: 150s; opacity: 0.2; animation-delay: -50s; }
+
+@keyframes drift {
+    from { left: -300px; }
+    to { left: 100vw; }
+}
+
+/* ============================================
+   CONTENEDOR PRINCIPAL
+   ============================================ */
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* ============================================
+   HEADER (Optimizado)
+   ============================================ */
+
+header {
+    text-align: center;
+    color: white;
+    margin-bottom: 15px;
+    padding: 10px 0;
+    animation: slideDown 0.6s ease-out;
+}
+
+header h1 {
+    font-size: 2em;
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.header-subtitle {
+    font-size: 1em;
+    opacity: 0.9;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+}
+
+/* ============================================
+   MAIN CONTENT
+   ============================================ */
+
+main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Contenedor optimizado para múltiples resultados */
+#weatherContainer {
+    width: 100%;
+    transition: all 0.4s ease;
+}
+
+/* ============================================
+   SISTEMA DE GRID PARA MÚLTIPLES CIUDADES
+   ============================================ */
+
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 15px;
+    width: 100%;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.weather-card {
+    background: rgba(255, 255, 255, 0.7); /* Fondo semi-transparente */
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3); /* Borde más sutil y transparente */
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    max-width: 340px;
+    margin: 0 auto;
+    backdrop-filter: blur(10px); /* El efecto de cristal */
+}
+
+.weather-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(123, 97, 157, 0.15);
+}
+
+/* Ajustes de escala para los elementos dentro de las tarjetas */
+.weather-card .weather-header {
+    padding: 20px;
+    padding: 15px;
+}
+
+.weather-card .weather-header h3 {
+    font-size: 1.5em;
+    font-size: 1.3em;
+    color: white;
+    margin-bottom: 2px;
+    font-weight: 800;
+}
+
+.weather-card .weather-main {
+    padding: 10px;
+}
+
+.weather-card .temperature {
+    font-size: 2.2em;
+}
+
+.weather-card .description {
+    font-size: 1.1em;
+}
+
+.weather-card .weather-details {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 12px;
+    gap: 8px;
+    background: #fcfdfe;
+}
+
+.weather-card .detail-item {
+    padding: 8px;
+}
+
+.weather-card .detail-value {
+    font-size: 1em;
+}
+
+.weather-card .card-mini-forecast {
+    display: flex;
+    justify-content: space-around;
+    padding: 15px;
+    background: #f0f7ff;
+    border-top: 1px solid #eee;
+    margin-top: auto;
+}
+
+.mini-forecast-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.mini-day {
+    font-size: 0.7em;
+    color: #888;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.mini-icon {
+    font-size: 1.1em;
+}
+
+.mini-temp {
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #005681;
+}
+
+/* ============================================
+   SECCIÓN DE BÚSQUEDA
+   ============================================ */
+
+.search-section {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    margin-bottom: 20px;
+    animation: slideUp 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.city-input {
+    width: 100%;
+    padding: 15px 20px;
+    font-size: 1em;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.city-input:focus {
+    outline: none;
+    border-color: #c38bda;
+    box-shadow: 0 0 0 3px rgba(195, 139, 218, 0.1);
+    background-color: #fcf8ff;
+}
+
+.city-input::placeholder {
+    color: #999;
+}
+
+/* ============================================
+   BOTONES
+   ============================================ */
+
+.search-btn,
+.clear-cache-btn {
+    padding: 12px 30px;
+    font-size: 1em;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.search-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #47416c 0%, #7b619d 100%);
+    color: white;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.search-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(123, 97, 157, 0.5);
+    filter: brightness(1.1);
+}
+
+.search-btn:active {
+    transform: translateY(0);
+}
+
+.clear-cache-btn {
+    background-color: #f0f0f0;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.clear-cache-btn:hover {
+    background-color: #e0e0e0;
+    border-color: #999;
+}
+
+/* ============================================
+   TEXTO DE AYUDA
+   ============================================ */
+
+.help-text {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.help-text p {
+    font-size: 0.85em;
+    color: #666;
+    margin: 0;
+}
+
+/* ============================================
+   ESTADOS: CARGANDO Y ERROR
+   ============================================ */
+
+.loading {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    padding: 50px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 1.2em;
+    color: #47416c;
+    font-weight: 600;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    animation: fadeIn 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.loading::after {
+    content: '';
+    width: 30px;
+    height: 30px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #7b619d;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+/* Clase para animar la transición entre vistas con zoom sutil */
+.view-animate {
+    animation: scaleIn 0.4s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+}
+
+/* Botón para volver a la búsqueda múltiple */
+.back-btn {
+    position: absolute;
+    top: 15px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85em;
+    z-index: 100;
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateX(-5px);
+}
+
+.error {
+    background: #fff3cd;
+    border: 2px solid #ffc107;
+    color: #856404;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    animation: shake 0.5s ease;
+    font-weight: 500;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ============================================
+   CONTENEDOR DEL CLIMA
+   ============================================ */
+
+.weather-container {
+    border-radius: 20px;
+    animation: slideUp 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+    transition: all 0.4s ease;
+}
+
+/* Estilo base cuando no está oculto */
+.weather-container:not(.hidden) {
+    background: transparent;
+    box-shadow: none;
+    border: none;
+}
+
+/* Cuando mostramos una sola ciudad, restauramos el estilo de tarjeta única */
+.weather-container:not(.hidden):not(.multiple) {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.weather-header {
+    background: linear-gradient(to right, #252a48, #47416c);
+    color: white;
+    padding: 40px 20px;
+    text-align: center;
+    border-bottom: 5px solid rgba(255, 255, 255, 0.1);
+}
+
+.weather-header h2 {
+    font-size: 2.8em;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.weather-header p {
+    font-size: 0.95em;
+    opacity: 0.9;
+}
+
+/* ============================================
+   SECCIÓN PRINCIPAL DEL CLIMA
+   ============================================ */
+
+.weather-main {
+    padding: 15px;
+    text-align: center;
+    background: linear-gradient(to bottom, #fafbfc 0%, white 100%);
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.temperature-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.temperature {
+    font-size: 3.2em;
+    font-weight: 700;
+    color: #47416c;
+    line-height: 1;
+}
+
+.description {
+    font-size: 1.1em;
+    color: #666;
+    text-transform: capitalize;
+    font-weight: 500;
+}
+
+/* ============================================
+   PRONÓSTICOS (HORAS Y SEMANA)
+   ============================================ */
+
+.forecast-section {
+    padding: 15px;
+    background: white;
+    border-top: 1px solid #f0f0f0;
+}
+
+.section-title {
+    font-size: 1.1em;
+    color: #47416c;
+    margin-bottom: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.hourly-forecast {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    padding-bottom: 15px;
+    scrollbar-width: thin;
+    scrollbar-color: #c38bda #f0f0f0;
+}
+
+.hourly-item {
+    min-width: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.hourly-item .hour { font-size: 0.85em; color: #999; }
+.hourly-item .temp { font-weight: 700; color: #333; }
+.hourly-item .desc { font-size: 0.75em; text-align: center; color: #666; }
+
+.forecast-icon {
+    font-size: 1.5em;
+    margin: 5px 0;
+}
+
+.daily-forecast {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.daily-item {
+    display: grid;
+    grid-template-columns: 80px 40px 1fr 100px;
+    align-items: center;
+    padding: 10px 15px;
+    background: #f8faff;
+    border-radius: 10px;
+    transition: background 0.3s;
+}
+
+.daily-item:hover { background: #f0f7ff; }
+.day-name { font-weight: 700; text-transform: capitalize; color: #002730; }
+.day-desc { font-size: 0.9em; color: #666; }
+.day-temps { display: flex; justify-content: flex-end; gap: 15px; }
+.day-temps .max { font-weight: 700; color: #7b619d; }
+.day-temps .min { color: #888; }
+
+.weather-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 15px;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 15px;
+    background: #f8faff;
+    border-radius: 16px;
+    border: 1px solid #e0e0e0;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+}
+
+.detail-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(195, 139, 218, 0.15);
+    border-color: #c38bda;
+}
+
+.detail-label {
+    font-size: 0.9em;
+    color: #999;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.detail-value {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #333;
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+
+footer {
+    text-align: center;
+    color: white;
+    padding: 30px 0;
+    margin-top: 40px;
+    font-size: 0.95em;
+    opacity: 0.9;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+footer a {
+    color: #c38bda;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+footer a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.footer-links {
+    margin-top: 10px;
+    font-size: 0.9em;
+}
+
+/* ============================================
+   ANIMACIONES
+   ============================================ */
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-10px);
+    }
+
+    75% {
+        transform: translateX(10px);
+    }
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+
+    header h1 {
+        font-size: 2em;
+    }
+
+    .header-subtitle {
+        font-size: 1em;
+    }
+
+    .search-section {
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .temperature {
+        font-size: 3em;
+    }
+
+    .description {
+        font-size: 1.1em;
+    }
+
+    .weather-details {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        padding: 20px;
+    }
+
+    .detail-item {
+        padding: 15px;
+    }
+
+    .detail-label {
+        font-size: 0.8em;
+    }
+
+    .detail-value {
+        font-size: 1.2em;
+    }
+
+    .weather-main {
+    padding: 20px;
+    }
+
+    .weather-header {
+        padding: 20px;
+    }
+
+    .weather-header h2 {
+        font-size: 1.5em;
+    }
+}
+
+@media (max-width: 480px) {
+    header h1 {
+        font-size: 1.5em;
+    }
+
+    .header-subtitle {
+        font-size: 0.9em;
+    }
+
+    .search-section {
+        padding: 15px;
+    }
+
+    .city-input {
+        padding: 12px 15px;
+        font-size: 0.95em;
+    }
+
+    .search-btn {
+        padding: 10px 20px;
+        font-size: 0.95em;
+    }
+
+    .temperature {
+    font-size: 4em;
+    }
+
+    .description {
+        font-size: 1em;
+    }
+
+    .weather-details {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .weather-main {
+        padding: 25px 15px;
+    }
+
+    .weather-header {
+        padding: 15px;
+    }
+
+    .weather-header h2 {
+        font-size: 1.3em;
+    }
+
+    .weather-header p {
+        font-size: 0.85em;
+    }
+
+    footer {
+        padding: 20px 0;
+        margin-top: 30px;
+        font-size: 0.85em;
+    }
+}
+
+/* ============================================
+   MODO OSCURO (Opcional)
+   ============================================ */
+
+@media (prefers-color-scheme: dark) {
+    body {
+        background: linear-gradient(135deg, #121524 0%, #252a48 100%);
+    }
+
+    .search-section {
+        background: #2a2a3e;
+        color: white;
+    }
+
+    .city-input {
+        background: #3a3a4e;
+        border-color: #555;
+        color: white;
+    }
+
+    .city-input:focus {
+        background: #4a4a5e;
+        border-color: #7b619d;
+    }
+
+    .weather-container {
+        background: #2a2a3e;
+        color: white;
+    }
+
+    .weather-main {
+        background: linear-gradient(to bottom, #3a3a4e 0%, #2a2a3e 100%);
+    }
+
+    .description {
+        color: #aaa;
+    }
+
+    .detail-item {
+        background: linear-gradient(135deg, #3a3a4e 0%, #333349 100%);
+        border-color: #444;
+        color: white;
+    }
+
+    .detail-label {
+        color: #999;
+    }
+
+    .detail-value {
+        color: white;
+    }
+
+    .help-text {
+        background: #3a3a4e;
+        border-color: #ffbeff;
+        color: #aaa;
+    }
+
+    .help-text p {
+        color: #aaa;
+    }
+
+    .clear-cache-btn {
+        background: #3a3a4e;
+        color: #aaa;
+        border-color: #555;
+    }
+
+    .clear-cache-btn:hover {
+        background: #4a4a5e;
+        border-color: #777;
+    }
+
+    .weather-card {
+        background: rgba(42, 42, 62, 0.7); /* Fondo semi-transparente para modo oscuro */
+        border-color: rgba(68, 68, 68, 0.3); /* Borde más sutil y transparente */
+    }
+    
+    .weather-card .weather-main .temperature,
+    .weather-card .detail-value {
+        color: #ffbeff; /* Usar color5 para el texto principal en modo oscuro */
+    }
+}

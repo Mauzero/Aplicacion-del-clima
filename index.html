@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplicación del Clima</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Fondo dinámico con nubes -->
+    <div id="sky-background" class="sky-background">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="cloud cloud-4"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Sistema Meteorológico</h1>
+            <p class="header-subtitle">Consulta el clima en tiempo real</p>
+        </header>
+
+        <main>
+            <div class="search-section">
+                <input 
+                    type="text" 
+                    id="cityInput" 
+                    placeholder="Ingrese ciudad o múltiples ciudades separadas por coma"
+                    class="city-input"
+                >
+                <button id="searchBtn" class="search-btn">Consultar</button>
+                <div class="help-text">
+                    <p>Ingrese nombres de ciudades separadas por comas para ver múltiples ubicaciones</p>
+                    <button id="clearCacheBtn" type="button" class="clear-cache-btn">Limpiar caché</button>
+                </div>
+            </div>
+
+            <div id="loading" class="loading hidden">
+                Cargando datos del clima...
+            </div>
+
+            <div id="error" class="error hidden"></div>
+
+            <div id="weatherContainer" class="weather-container hidden">
+                <!-- Vista para una sola ciudad -->
+                <div id="singleCityView">
+                    <button id="backToMultipleBtn" class="back-btn hidden">← Volver a los resultados</button>
+                    <div class="weather-header">
+                        <h2 id="cityName"></h2>
+                        <p id="date"></p>
+                    </div>
+
+                    <div class="weather-main">
+                        <div class="temperature-section">
+                            <div id="temperature" class="temperature"></div>
+                            <div id="description" class="description"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pronóstico por Horas (Hoy) -->
+                    <div class="forecast-section">
+                        <h3 class="section-title">Pronóstico para hoy</h3>
+                        <div id="hourlyForecast" class="hourly-forecast">
+                            <!-- Se llena dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Pronóstico Semanal -->
+                    <div class="forecast-section">
+                        <h3 class="section-title">Próximos 7 días</h3>
+                        <div id="dailyForecast" class="daily-forecast">
+                            <!-- Se llena dinámicamente -->
+                        </div>
+                    </div>
+
+                    <div class="weather-details">
+                        <div class="detail-item">
+                            <span class="detail-label">💧 Humedad</span>
+                            <span id="humidity" class="detail-value"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">💨 Velocidad del Viento</span>
+                            <span id="windSpeed" class="detail-value"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🌡️ Sensación Térmica</span>
+                            <span id="feelsLike" class="detail-value"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🔽 Presión</span>
+                            <span id="pressure" class="detail-value"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contenedor para múltiples ciudades (Grid) -->
+                <div id="multipleCityView" class="hidden"></div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Datos proporcionados por 
+                <a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+            </p>
+            <p class="footer-links">
+                <a href="PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacidad</a> • 
+                <a href="SECURITY.md" target="_blank" rel="noopener noreferrer">Seguridad</a> • 
+                <a href="LICENSE" target="_blank" rel="noopener noreferrer">Licencia (MIT)</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="js/utils/formatter.js"></script>
+    <script src="js/utils/dom.js"></script>
+    <script src="js/utils/cacheManager.js"></script>
+    <script src="js/api/weatherService.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
